@@ -28,6 +28,7 @@ htmlcov/
 media/
 generated/
 outputs/
+evaluation-results/
 models_cache/
 *.safetensors
 *.ckpt

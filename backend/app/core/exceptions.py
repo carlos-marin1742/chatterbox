@@ -25,6 +25,11 @@ class AppError(Exception):
         self.message = message
         self.details = details
 
+    def as_response(self) -> ErrorResponse:
+        return ErrorResponse(
+            error=ErrorBody(code=self.code, message=self.message, details=self.details)
+        )
+
 
 class NotFoundError(AppError):
     status_code = 404
@@ -37,7 +42,7 @@ def _response(status_code: int, code: str, message: str, details: Any = None) ->
 
 
 async def _app_error_handler(_: Request, exc: AppError) -> JSONResponse:
-    return _response(exc.status_code, exc.code, exc.message, exc.details)
+    return JSONResponse(status_code=exc.status_code, content=jsonable_encoder(exc.as_response()))
 
 
 async def _http_error_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:

@@ -18,7 +18,11 @@ experiences, character consistency, and meaningful memories.**
 2. Shared artifacts (photos, moments, dates) become part of a visible, browsable timeline.
 3. Characters look and sound like themselves across every modality.
 
-## Responsible-product requirements (to be designed before any user-facing launch)
+## Responsible-product requirements
+
+Consider security, privacy and safety in every phase. Design safeguards as features are developed
+and enforce the applicable requirements before public access.
+
 - **Age safeguards:** verified adult-only access for relationship/romantic content.
 - **Consent and transparency:** clear disclosure that characters are AI; explicit consent for memory,
   voice, and image features; user control over what is remembered.
@@ -27,4 +31,5 @@ experiences, character consistency, and meaningful memories.**
   abuse signals, and hard blocks on prohibited content.
 - **Data deletion:** user-initiated deletion/export of conversations, memories, and media.
 
-None of this is implemented in Phase 1.
+See [DESIGN.md](../DESIGN.md) for the product specification and
+[the roadmap](ROADMAP.md) for verified implementation status.

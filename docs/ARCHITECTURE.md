@@ -18,6 +18,15 @@ HTTP (api/v1) → services → repositories → PostgreSQL
 | `services/*` | chat, characters, images, memory, voice logic | empty placeholders |
 | `providers/*` | AI vendor boundaries | empty placeholders |
 
+## Product and UI scope
+
+[DESIGN.md](../DESIGN.md) defines the product. [UI_DESIGN.md](../UI_DESIGN.md) defines the future
+consumer interface. [ADR-009](DECISIONS.md#adr-009-product-and-ui-specifications) records the
+approved UI baseline, and [ADR-010](DECISIONS.md#adr-010-roadmap-and-ui-refinements) records its
+navigation and responsive refinements. The [roadmap](ROADMAP.md) sets phase order and
+implementation scope. Internal model playgrounds are developer tools and require separate approval
+to appear in consumer navigation.
+
 ## Key behaviors
 - **Runs with nothing external.** The DB engine is created lazily; health checks never connect.
   `/health` reports only whether a database URL is *configured*.
@@ -27,7 +36,7 @@ HTTP (api/v1) → services → repositories → PostgreSQL
 - **Logging:** one JSON object per line on stdout; `extra=` fields are included.
 - **Versioning:** routes under `/api/v1`; `/health` is unversioned for load balancers.
 
-## Provider boundaries (design for later phases)
+## Provider boundaries
 Services depend on small interfaces (e.g. `typing.Protocol`), one per capability, defined in the
 corresponding `providers/<kind>/` package. Indicative shapes:
 
@@ -49,12 +58,29 @@ Rules:
 
 Adding a provider = new adapter module + factory entry + settings + tests. No service changes.
 
+Phase 2 implements the text provider contract in `app/providers/llm/`. The registry exposes
+capabilities and installed-model discovery. The chat engine validates conversation limits and
+prepares a provider-independent request. Streaming and benchmarking reuse the same provider stream
+for content, completion metrics and cancellation. The API translates stream events to SSE, and the
+developer CLI invokes the engine directly. Neither provider discovery nor process startup connects
+to Ollama. The playground API is development-oriented, opt-in, and disabled in production.
+Conversation input is request-scoped. The CLI can save explicitly requested local exports.
+See the [playground usage and evaluation guide](../README.md#phase-2-model-playground).
+
 ## Database
 PostgreSQL via SQLAlchemy 2.0 async (`asyncpg`, installed via the `postgres` extra). Alembic is
-configured (`alembic/env.py` reads `CHATTERBOX_DATABASE_URL`); no models or migrations exist yet.
+configured through `Settings` and `CHATTERBOX_DATABASE_URL`. The Phase 1 checkout has the
+declarative base and lazy session setup. Database models, migrations and repositories will be
+introduced incrementally as features need them, especially in Phase 4 (Character Engine) and
+Phase 5 (Conversation and Memory Engine).
 
-## Future cross-cutting requirements
-Authentication and user accounts; age verification and adult-content gating; consent records;
-privacy controls and data minimization; moderation pipeline for inputs and outputs; user data
-export and deletion (cascading across conversations, memories, and media); rate limiting; audit
-logging without sensitive content; secrets management.
+## Cross-cutting requirements
+
+Consider security, privacy and safety in every phase. Design and implement applicable safeguards
+as features introduce risk or store user data. Enforce the relevant safeguards before public access
+and use Phase 9 for final production hardening and launch preparation.
+
+Requirements include authentication and user accounts, age verification and adult-content gating,
+consent records, privacy controls and data minimization, input and output moderation, user data
+export and deletion across conversations, memories and media, rate limiting, audit logging without
+sensitive content, and secrets management.

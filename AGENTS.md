@@ -2,8 +2,23 @@
 
 ## Purpose
 Chatterbox is an AI companionship / relationship / interactive-storytelling platform. The backend
-is a modular FastAPI service. Read `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` before changing
-structure. Current phase and scope: `docs/ROADMAP.md`. Do not build features from a later phase.
+is a modular FastAPI service.
+
+## Required product and design context
+
+- Before planning or implementing changes, read the product specification in [DESIGN.md](DESIGN.md)
+  and the relevant sections of [architecture](docs/ARCHITECTURE.md),
+  [architecture decisions](docs/DECISIONS.md), and the [roadmap](docs/ROADMAP.md).
+- Before planning or implementing any user-facing feature, read both [DESIGN.md](DESIGN.md)
+  and [UI_DESIGN.md](UI_DESIGN.md). The UI specification governs visual design and interaction.
+  Follow the baseline in [ADR-009](docs/DECISIONS.md#adr-009-product-and-ui-specifications)
+  and the refinements in [ADR-010](docs/DECISIONS.md#adr-010-roadmap-and-ui-refinements).
+- Use the roadmap for the official phase order, implementation scope, and verified status.
+  Keep accepted decisions, proposals, and future work distinct. Do not build features from a
+  later phase. Raise conflicts and missing decisions before changing product direction or
+  architecture.
+- Record owner-approved product changes in `DESIGN.md`, approved UI changes in `UI_DESIGN.md`,
+  architecture decisions in `docs/DECISIONS.md`, and verified phase status in `docs/ROADMAP.md`.
 
 ## Architecture
 Layering (dependencies point downward only):
@@ -40,8 +55,10 @@ Layering (dependencies point downward only):
 - No secrets, credentials, media, model weights, virtual environments, or local DBs in git.
 - Health/info endpoints must never expose secrets or connection strings.
 - CORS origins are explicit (no wildcard). Keep `DEBUG` off in production.
-- Future-required (see `docs/ARCHITECTURE.md`): age safeguards, consent, privacy, content
-  moderation, user data deletion. Do not ship user-facing features that bypass them.
+- Consider security, privacy, and safety in every phase. See
+  [architecture](docs/ARCHITECTURE.md#cross-cutting-requirements) for age safeguards, consent,
+  privacy, content moderation, and user data deletion. Do not ship user-facing features that
+  bypass them.
 
 ## Working rules
 - Make only the changes the task requires; avoid unrelated refactors or reformatting.
