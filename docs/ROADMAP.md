@@ -8,7 +8,7 @@ only after verifying its implementation and tests and obtaining owner acceptance
 |---|---|---|---|
 | 1 | Backend Foundation | FastAPI skeleton, configuration, logging, errors, health/info, tests and documentation | **Implemented and verified** |
 | 2 | LLM Engine and Model Testing Playground | Provider-independent LLM engine, deterministic fake provider, Ollama adapter and internal model-testing playground | **Implemented, verified, and accepted (engineering)** |
-| 3 | Character Image Generation Playground | Internal image generation experiments and character identity consistency evaluation | Planned |
+| 3 | Character Image Generation Playground | Internal image generation experiments and character identity consistency evaluation | **Incomplete.** Phase 3A implemented, verified, and accepted (engineering). |
 | 4 | Character Engine | Character definitions, personalities, appearance and customization | Planned |
 | 5 | Conversation and Memory Engine | Conversation history, context and user-controlled durable memories | Planned |
 | 6 | Frontend and Design System | Consumer application shell, responsive layouts and reusable design system | Planned |
@@ -63,6 +63,46 @@ JSON export at `backend/evaluation-results/phase2-acceptance-20261209-093943.jso
   and encountered two `tmp_path` setup errors. A rerun with `--basetemp` set to a writable
   workspace directory passed all 59 tests.
 - [ ] Address the Starlette `TestClient` deprecation warning observed during the passing test run.
+
+## Phase 3A engineering acceptance
+
+The owner accepted the hardware-independent image engine foundation on 2026-12-09 after
+reviewing the verification results. Phase 3 remains incomplete.
+
+- Implemented an independent image provider registry and contract, deterministic synthetic
+  adapter, development-only queue and API, bounded local media store and API-based CLI.
+- Added versioned fictional adult scenarios, manual evaluation criteria and generation metadata
+  with explicit provenance. The synthetic provider exercises the pipeline and receives no
+  real-image quality scores.
+- Ruff lint and format checks passed. All 104 backend tests passed on Windows with a writable
+  workspace pytest temporary directory. The existing Starlette test-client deprecation warning
+  remains. A loopback Uvicorn run verified startup, provider discovery, seeded synthetic
+  generation, reference upload, asset download and deletion, cancellation, and CLI export.
+
+[Engine design](IMAGE_ENGINE.md) · [API and CLI](IMAGE_PLAYGROUND.md) ·
+[Evaluation fixtures](IMAGE_EVALUATION.md)
+
+### Outstanding Phase 3 requirements
+
+- [ ] Verify the owner's Lenovo Legion 7A hardware.
+- [ ] Select a real image-generation runtime after hardware verification.
+- [ ] Select an image model and evaluate model licensing.
+- [ ] Integrate a real image provider.
+- [ ] Implement and evaluate a reference-conditioned image generation workflow.
+- [ ] Verify character identity preservation across scenes.
+- [ ] Perform manual image quality evaluations.
+- [ ] Benchmark real inference performance.
+- [ ] Measure resource usage per generation.
+
+### Future architectural considerations
+
+- Durable production job management.
+- Account-level asset isolation.
+- Separate retention policies for temporary generation outputs and permanent character reference
+  assets.
+- Production media storage.
+- Reference image consent and provenance.
+- Age assurance, moderation, and data deletion controls.
 
 ## Product and UI specifications
 

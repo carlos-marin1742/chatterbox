@@ -7,6 +7,7 @@ persistent relationships, shared experiences, character consistency, and meaning
 configuration, logging, error handling, health/info endpoints, and test and lint tooling.
 **Phase 2 implements the LLM engine and internal model testing playground.** The
 [official roadmap](docs/ROADMAP.md) records phase order and verification status.
+**Phase 3A implements an independent image playground** using labeled synthetic test images.
 
 ## Quick start (Windows PowerShell)
 
@@ -187,6 +188,30 @@ The bundled scenarios test fictional adult character voice, natural dialogue, em
 romance, creative writing, context, backstory, repetition, boundaries and conflicting instructions.
 Use the fake provider to verify the workflow. Run manual scoring with real models to assess quality.
 
+## Phase 3A image playground
+
+Enable the image API independently of the chat playground. Run these commands from
+`backend/` in the activated PowerShell environment.
+
+```powershell
+$env:CHATTERBOX_ENVIRONMENT = 'development'
+$env:CHATTERBOX_IMAGE_PLAYGROUND_ENABLED = 'true'
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+In a second terminal in `backend/`:
+
+```powershell
+python -m app.image_playground_cli providers
+python -m app.image_playground_cli scenarios
+python -m app.image_playground_cli submit --scenario canonical-portrait --seed 42 --wait
+```
+
+The image API is disabled in production. It supports local reference uploads, polling and
+cancellation, raster retrieval and deletion, and export of generation metadata. Phase 3A
+exercises these workflows with a deterministic fake provider. Real inference, hardware testing
+and identity evaluation remain pending.
+
 ## Documentation
 
 - [DESIGN.md](DESIGN.md) — product specification
@@ -195,5 +220,8 @@ Use the fake provider to verify the workflow. Run manual scoring with real model
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/ROADMAP.md](docs/ROADMAP.md)
 - [docs/DECISIONS.md](docs/DECISIONS.md)
+- [Image engine and future providers](docs/IMAGE_ENGINE.md)
+- [Image playground API and PowerShell CLI](docs/IMAGE_PLAYGROUND.md)
+- [Fictional character image evaluation](docs/IMAGE_EVALUATION.md)
 - [AGENTS.md](AGENTS.md) — instructions for coding agents
 - [CLAUDE.md](CLAUDE.md) — Claude Code entry point

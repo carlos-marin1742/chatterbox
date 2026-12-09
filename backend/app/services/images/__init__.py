@@ -1,1 +1,1 @@
-"""images service. Placeholder; implemented in a later phase."""
+"""Image generation orchestration, job management, media, and evaluation."""

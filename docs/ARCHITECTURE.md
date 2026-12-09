@@ -8,15 +8,15 @@ HTTP (api/v1) → services → repositories → PostgreSQL
                     └────→ providers (llm | image | voice) → external/local AI systems
 ```
 
-| Package | Responsibility | Phase 1 state |
+| Package | Responsibility | Current implementation |
 |---|---|---|
-| `api/v1` | Routing, request/response validation | health, info |
+| `api/v1` | Routing, request/response validation | health, info, opt-in chat and image playgrounds |
 | `core` | Settings, logging, exception handling | implemented |
-| `schemas` | Pydantic API models | common, health |
+| `schemas` | Pydantic API models | common, health, LLM and image |
 | `db` | Declarative base, lazy async engine/session | implemented, unused |
 | `models`, `repositories` | ORM models, data access | empty |
-| `services/*` | chat, characters, images, memory, voice logic | empty placeholders |
-| `providers/*` | AI vendor boundaries | empty placeholders |
+| `services/*` | chat, characters, images, memory, voice logic | chat engine and image playground foundation |
+| `providers/*` | AI vendor boundaries | LLM fake and Ollama adapters, synthetic image adapter |
 
 ## Product and UI scope
 
@@ -42,8 +42,8 @@ corresponding `providers/<kind>/` package. Indicative shapes:
 
 - `llm`: `async complete(messages, params) -> Completion` and `stream(...) -> AsyncIterator[Chunk]`;
   plus `embed(texts)` when memory retrieval needs it.
-- `image`: `async generate(prompt, params, reference=None) -> ImageResult`
-  (`reference` supports character-consistency features such as reference images/LoRA/IP-Adapter).
+- `image`: `async generate(request, report_progress) -> ImageProviderResult` plus provider and
+  model discovery for implemented capabilities.
 - `voice`: `synthesize(text, voice_id) -> audio`, `transcribe(audio) -> text`, and a streaming variant
   for real-time conversation.
 
@@ -66,6 +66,13 @@ developer CLI invokes the engine directly. Neither provider discovery nor proces
 to Ollama. The playground API is development-oriented, opt-in, and disabled in production.
 Conversation input is request-scoped. The CLI can save explicitly requested local exports.
 See the [playground usage and evaluation guide](../README.md#phase-2-model-playground).
+
+Phase 3A implements the independent image boundary in `app/providers/image/`. A single-process
+job manager executes validated requests and reports status. A local store validates and
+re-encodes raster media and returns opaque asset IDs. The test adapter returns synthetic
+patterns and normalized metadata. The image CLI works through the independently opted-in
+development API. See [ADR-011](DECISIONS.md#adr-011-development-image-engine-and-playground),
+the [image engine](IMAGE_ENGINE.md) and the [API and CLI contract](IMAGE_PLAYGROUND.md).
 
 ## Database
 PostgreSQL via SQLAlchemy 2.0 async (`asyncpg`, installed via the `postgres` extra). Alembic is

@@ -12,6 +12,7 @@ dependencies = [
     "alembic>=1.13",
     "httpx>=0.27",
     "anyio>=4",
+    "Pillow>=13.0",
 ]
 
 [project.optional-dependencies]

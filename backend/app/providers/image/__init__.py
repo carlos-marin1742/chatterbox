@@ -1,1 +1,1 @@
-"""image provider interface and adapters. Placeholder; implemented in a later phase."""
+"""Image provider contract, registry, and synthetic adapter."""

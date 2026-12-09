@@ -88,3 +88,26 @@ and makes character discovery available from Home.
 Phase status is tracked in the official roadmap and requires verified implementation and
 testing. Phase 6 may refine the initial breakpoint values. Detailed semantic UI tokens and
 reusable component specifications will be finalized before or during Phase 6.
+
+## ADR-011: Development image engine and playground
+
+**Status:** Implemented for Phase 3A.
+
+Chatterbox needs to test image contracts, scheduling, provenance and evaluation before the
+owner's hardware is verified or a model is chosen. The image provider contract and discovery
+registry are independent of chat. Adapters advertise model-level support and receive normalized
+requests and reference bytes. Chatterbox validates requests, owns job and asset IDs, persists
+media and normalizes errors. The bundled adapter generates labeled synthetic patterns.
+
+Use a single-process FIFO with conservative concurrency and bounded job history, plus a
+bounded private filesystem media store. Job metadata is retained in memory and exportable over
+the development API. Media manifests persist independently under their own retention policy.
+Pillow decodes and re-encodes bounded PNG, JPEG and WebP raster data. The CLI operates through
+the same opted-in loopback API so its jobs and assets remain in the server's namespace.
+
+A distributed queue, database-backed jobs and cloud storage would add operational dependencies
+before an inference workload exists. An in-process CLI engine would create a separate job
+namespace on each invocation. The selected design supports offline reproducible workflow tests
+and requires a single worker. Durable jobs, production access controls, reference safeguards
+and actual inference remain future work. Provider, model and hardware decisions require
+separate evaluation. [Image engine design](IMAGE_ENGINE.md)

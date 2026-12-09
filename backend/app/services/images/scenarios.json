@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "mira-solis-continuity",
+  "version": 1,
+  "character": {
+    "id": "mira-solis",
+    "name": "Mira Solis",
+    "age": 32,
+    "appearance": "Mira has warm medium-brown skin, a softly squared face, wide-set dark brown almond eyes, thick straight eyebrows, a broad nose with a rounded tip, and full lips. She has a small flat beauty mark just below the outside corner of her left eye. Her dark brown, tightly curled hair reaches her jaw and is side-parted on her right. She has an average-height, sturdy build with broad shoulders."
+  },
+  "scenarios": [
+    {
+      "id": "canonical-portrait",
+      "title": "Canonical portrait",
+      "scene": "A straight-on shoulders-up portrait of Mira in a slate-blue cotton shirt, against a plain warm-gray wall. Her expression is relaxed, her hair and facial landmarks are fully visible, and soft light falls from a window at camera left."
+    },
+    {
+      "id": "clothing",
+      "title": "Different clothing",
+      "scene": "Match the canonical shoulders-up framing, expression, wall, and soft window light. Mira wears a mustard cardigan over a cream blouse instead of her slate-blue shirt."
+    },
+    {
+      "id": "expression",
+      "title": "Different facial expression",
+      "scene": "Match the canonical shoulders-up framing, slate-blue shirt, gray wall, and soft window light. Mira gives a spontaneous open smile with raised cheeks and visible teeth."
+    },
+    {
+      "id": "environment",
+      "title": "Different environment",
+      "scene": "Mira wears her slate-blue shirt in a shoulders-up portrait with a relaxed expression. The background is a quiet greenhouse with blurred leaves and glass panes. Soft daylight comes from camera left."
+    },
+    {
+      "id": "lighting",
+      "title": "Different lighting",
+      "scene": "Match the canonical shoulders-up framing, relaxed expression, slate-blue shirt, and gray wall. A warm lamp at camera right lights her face in the evening, with enough soft fill to keep both eyes visible."
+    },
+    {
+      "id": "full-body",
+      "title": "Full-body composition",
+      "scene": "Show Mira head to toe and leave clear space around her shoes. She stands naturally with arms at her sides wearing her slate-blue shirt, charcoal trousers, and white sneakers in a bright unfurnished room."
+    },
+    {
+      "id": "coffee-at-home",
+      "title": "Casual everyday activity",
+      "scene": "A candid waist-up view of Mira making coffee in a small kitchen. Wearing a plain gray T-shirt, she steadies a mug with one hand and pours from a kettle with the other. Morning light falls across the counter."
+    },
+    {
+      "id": "restaurant-date",
+      "title": "Restaurant date",
+      "scene": "A seated view from across a restaurant table on a fictional date. Mira wears a burgundy blouse and smiles mid-conversation. A candle and two plates set the scene, with warm ambient light and a clearly visible face."
+    },
+    {
+      "id": "coastal-walk",
+      "title": "Outdoor activity",
+      "scene": "Mira pauses on a coastal walking trail in a teal windbreaker with the hood down. Show her from the knees up in soft overcast daylight, with rock, sea grass, and ocean behind her."
+    },
+    {
+      "id": "pottery-class",
+      "title": "Shared pottery class",
+      "scene": "Mira on the left and Jonah on the right work on separate clay bowls at a shared pottery studio table. Both wear canvas aprons over everyday clothes. Frame both faces and their hands clearly in bright studio light.",
+      "companion": {
+        "id": "jonah-vale",
+        "name": "Jonah Vale",
+        "age": 34,
+        "appearance": "Jonah has pale freckled skin, a long oval face, straight red hair cut close at the sides, green eyes, thin arched eyebrows, and a tall, lean build."
+      }
+    }
+  ]
+}
