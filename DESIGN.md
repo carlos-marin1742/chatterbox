@@ -70,7 +70,7 @@ Proposed initial evaluation weights: character consistency 25%, natural conversa
 
 ## 7. Character image generation
 
-The image engine is independent of the LLM engine. Prioritize identity consistency across scenes over one-off attractive outputs. Test text-to-image and reference-conditioned generation, with reproducible parameters and clear provenance. ComfyUI is a candidate, not a selected mandatory dependency. Compare local and cloud options before selecting a production provider.
+The image engine is independent of the LLM engine. Prioritize identity consistency across scenes over one-off attractive outputs. Test text-to-image and reference-conditioned generation, with reproducible parameters and clear provenance. The approved hybrid strategy uses OpenAI as the first cloud image provider and schedules ComfyUI as a future local image provider after hardware verification. Compare both approaches before selecting production models. [ADR-012](docs/DECISIONS.md#adr-012-hybrid-image-providers)
 
 **Proposed** experiment metadata: character ID/version, model/checkpoint version, provider, workflow version, prompt, seed where supported, reference asset IDs, resolution, generation settings, duration and result status. Record reference consent/provenance; avoid generating nonconsensual intimate likenesses or sexualized minors. Use fictional adult test characters and appropriate rights-cleared assets.
 

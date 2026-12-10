@@ -55,7 +55,13 @@ class MediaStorage(Protocol):
     async def read(self, asset_id: str) -> tuple[StoredMedia, bytes]: ...
 
     async def save_outputs(
-        self, images: tuple[bytes, ...], job_id: str, synthetic: bool, dimensions: tuple[int, int]
+        self,
+        images: tuple[bytes, ...],
+        job_id: str,
+        synthetic: bool,
+        dimensions: tuple[int, int] | None,
+        *,
+        expected_media_type: str | None = None,
     ) -> tuple[StoredMedia, ...]: ...
 
     async def delete_outputs(self, outputs: tuple[StoredMedia, ...]) -> None: ...
@@ -141,9 +147,17 @@ class LocalMediaStorage:
         return await self._run(self._read, asset_id)
 
     async def save_outputs(
-        self, images: tuple[bytes, ...], job_id: str, synthetic: bool, dimensions: tuple[int, int]
+        self,
+        images: tuple[bytes, ...],
+        job_id: str,
+        synthetic: bool,
+        dimensions: tuple[int, int] | None,
+        *,
+        expected_media_type: str | None = None,
     ) -> tuple[StoredMedia, ...]:
-        return await self._run(self._save, images, "generated", job_id, synthetic, dimensions)
+        return await self._run(
+            self._save, images, "generated", job_id, synthetic, dimensions, expected_media_type
+        )
 
     async def delete(self, asset_id: str) -> None:
         await self._run(self._delete, asset_id)
@@ -283,6 +297,7 @@ class LocalMediaStorage:
         job_id: str | None,
         synthetic: bool,
         dimensions: tuple[int, int] | None,
+        expected_media_type: str | None = None,
     ) -> tuple[StoredMedia, ...]:
         count, used = self._inventory()
         if count + len(images) > self._settings.image_max_stored_assets:
@@ -296,6 +311,8 @@ class LocalMediaStorage:
                 data, media_type, width, height = self._normalize(image)
                 if dimensions is not None and (width, height) != dimensions:
                     raise InvalidImageError("Provider output dimensions differ from the request.")
+                if expected_media_type is not None and media_type != expected_media_type:
+                    raise InvalidImageError("Provider output format differs from the request.")
                 metadata = StoredMedia(
                     asset_id=str(uuid4()),
                     kind=kind,

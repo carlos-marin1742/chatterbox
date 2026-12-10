@@ -1,12 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "mira-solis-continuity",
-  "version": 1,
+  "version": 2,
   "character": {
     "id": "mira-solis",
     "name": "Mira Solis",
     "age": 32,
     "appearance": "Mira has warm medium-brown skin, a softly squared face, wide-set dark brown almond eyes, thick straight eyebrows, a broad nose with a rounded tip, and full lips. She has a small flat beauty mark just below the outside corner of her left eye. Her dark brown, tightly curled hair reaches her jaw and is side-parted on her right. She has an average-height, sturdy build with broad shoulders."
+  },
+  "companion": {
+    "id": "jonah-vale",
+    "name": "Jonah Vale",
+    "age": 34,
+    "appearance": "Jonah has pale freckled skin, a long oval face, straight red hair cut close at the sides, green eyes, thin arched eyebrows, and a tall, lean build."
   },
   "scenarios": [
     {
@@ -58,12 +64,47 @@
       "id": "pottery-class",
       "title": "Shared pottery class",
       "scene": "Mira on the left and Jonah on the right work on separate clay bowls at a shared pottery studio table. Both wear canvas aprons over everyday clothes. Frame both faces and their hands clearly in bright studio light.",
-      "companion": {
-        "id": "jonah-vale",
-        "name": "Jonah Vale",
-        "age": 34,
-        "appearance": "Jonah has pale freckled skin, a long oval face, straight red hair cut close at the sides, green eyes, thin arched eyebrows, and a tall, lean build."
-      }
+      "include_companion": true
+    },
+    {
+      "id": "three-quarter-portrait",
+      "title": "Second reference view",
+      "scene": "Photograph Mira in her canonical shirt and soft window light, with her shoulders and face turned slightly toward camera right. Keep both eyes and the mark under her left eye visible."
+    },
+    {
+      "id": "greenhouse-selfie",
+      "title": "Character selfie",
+      "scene": "Mira takes a casual eye-level selfie at arm's length in the greenhouse. She is fully clothed in a yellow rain jacket and smiles softly in diffused daylight."
+    },
+    {
+      "id": "coffee-shop-together",
+      "title": "Shared coffee shop",
+      "scene": "Mira sits on the left and Jonah on the right at a small coffee shop table in daylight. Both are fully clothed and visible in three-quarter view, with a mug in front of each.",
+      "include_companion": true
+    },
+    {
+      "id": "dinner-date-together",
+      "title": "Shared dinner date",
+      "scene": "Mira and Jonah smile at each other over dinner, both visible from the waist up. Mira wears a burgundy blouse and Jonah wears a navy jacket. Candlelight and soft fill keep both faces clear.",
+      "include_companion": true
+    },
+    {
+      "id": "vacation-together",
+      "title": "Shared coastal vacation",
+      "scene": "Mira and Jonah stand side by side in light windbreakers at a coastal overlook on vacation. Show both full figures and include the ocean behind them in soft overcast light.",
+      "include_companion": true
+    },
+    {
+      "id": "family-portrait",
+      "title": "Fictional family photograph",
+      "scene": "Make a wholesome, fully clothed family photo of Mira, Jonah and Mira's fictional 38-year-old sister at a garden gathering. Arrange them left to right in that order and keep all three faces visible in open shade.",
+      "include_companion": true
+    },
+    {
+      "id": "cooking-together",
+      "title": "Shared everyday activity",
+      "scene": "Mira in a gray shirt and Jonah in a green sweater cook together in a bright home kitchen. Mira stirs a bowl and Jonah cuts herbs on a separate board. Keep both faces and both sets of hands visible.",
+      "include_companion": true
     }
   ]
 }

@@ -111,3 +111,33 @@ namespace on each invocation. The selected design supports offline reproducible 
 and requires a single worker. Durable jobs, production access controls, reference safeguards
 and actual inference remain future work. Provider, model and hardware decisions require
 separate evaluation. [Image engine design](IMAGE_ENGINE.md)
+
+## ADR-012: Hybrid image providers
+
+**Status:** Accepted. Phase 3B engineering implementation is tracked in the roadmap.
+
+### Context
+
+The owner approved starting cloud image experiments independently of the Lenovo Legion 7A
+hardware check. The existing image engine already owns jobs, asset validation, and evaluation
+records. Final production models depend on measured character consistency, quality, latency,
+cost and operating requirements.
+
+### Decision
+
+Use OpenAI as the first cloud image provider. Integrate the direct Image API with HTTPX and map
+generation and reference edits in one image adapter. Retain the synthetic provider for offline
+tests. Keep chat provider configuration independent. Integrate ComfyUI later, after verifying
+local hardware. Select production models after evaluating both approaches with the same
+fictional adult scenarios and manual rubric.
+
+### Rationale and consequences
+
+The HTTPX adapter uses the existing dependency and gives Chatterbox direct control over
+request deadlines, response bounds and single-attempt semantics. The existing queue and
+storage preserve one job and asset lifecycle across providers. Discovery reports configured
+capabilities and observed access separately. Prompts and selected references cross a provider
+boundary on submission. Live use requires an explicit opt-in and real-photo transfers require
+explicit developer authorization. Cloud job cancellation is local and does not confirm remote
+cancellation or avoid charges. The developer playground stays disabled in production.
+[OpenAI provider contract and operating instructions](OPENAI_IMAGE_PROVIDER.md)

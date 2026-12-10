@@ -200,19 +200,7 @@ class ImageJobManager:
                 job.operation = None
                 job.generation_ended = perf_counter()
 
-            if not job.status.cancellation_requested:
-                try:
-                    job.outputs = await self._storage.save_outputs(
-                        report.images,
-                        job.status.job_id,
-                        job.prepared.provider.info.synthetic,
-                        job.prepared.dimensions,
-                    )
-                except InvalidImageError:
-                    raise ImageProviderError(
-                        "The image provider returned invalid outputs."
-                    ) from None
-            # Keep the small provider report and release the original image bytes.
+            # Keep usage even if local validation, persistence or cancellation discards the batch.
             job.provider_result = ImageProviderResult(
                 images=(),
                 effective_seed=report.effective_seed,
@@ -220,6 +208,25 @@ class ImageJobManager:
                 workflow=report.workflow,
                 metrics=report.metrics,
             )
+            if not job.status.cancellation_requested:
+                output_format = job.prepared.request.settings.output_format
+                try:
+                    job.outputs = await self._storage.save_outputs(
+                        report.images,
+                        job.status.job_id,
+                        job.prepared.provider.info.synthetic,
+                        job.prepared.dimensions,
+                        expected_media_type=f"image/{output_format}" if output_format else None,
+                    )
+                except InvalidImageError:
+                    raise ImageProviderError(
+                        "The image provider returned invalid outputs.",
+                        details=(
+                            {"provider_request_id": report.metrics.request_id}
+                            if report.metrics.request_id
+                            else None
+                        ),
+                    ) from None
         except TimeoutError:
             error = ImageJobTimeoutError("Image generation exceeded the configured timeout.")
         except asyncio.CancelledError:

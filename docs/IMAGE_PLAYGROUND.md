@@ -1,7 +1,8 @@
 # Image playground
 
 Use the development API and CLI to exercise the image generation pipeline with labeled
-synthetic artifacts. The image API requires its own opt-in and is absent in production.
+synthetic artifacts or the opt-in OpenAI adapter. The image API requires its own opt-in and is
+absent in production. [OpenAI configuration and PowerShell examples](OPENAI_IMAGE_PROVIDER.md)
 Run a single local server bound to loopback. Job and asset IDs belong to that server and its
 local storage. See [lifecycle and storage](IMAGE_ENGINE.md#job-lifecycle-and-records).
 
@@ -30,6 +31,8 @@ $Job = (python -m app.image_playground_cli submit --scenario canonical-portrait 
 python -m app.image_playground_cli status $Job.job_id
 python -m app.image_playground_cli wait $Job.job_id
 python -m app.image_playground_cli result $Job.job_id
+$Run = (python -m app.image_playground_cli result $Job.job_id | Out-String) | ConvertFrom-Json
+python -m app.image_playground_cli download $Run.outputs[0].asset_id
 $ExportName = "mira-$($Job.job_id).json"
 python -m app.image_playground_cli export $Job.job_id $ExportName
 python -m app.image_playground_cli submit --prompt 'A fictional adult in daylight.' --wait
@@ -40,6 +43,7 @@ python -m app.image_playground_cli cancel $Job.job_id
 `wait` and `submit --wait` return the terminal record and exit nonzero on failed and cancelled jobs.
 A CLI wait timeout leaves the job on the server. `export` writes a new file in the Git-ignored
 `evaluation-results/` directory with prompts and all available generation metadata.
+`download` saves a validated image to `outputs/` with the asset ID and its detected extension.
 The locally bundled `scenarios` command works without a server. Discovery and job commands
 operate on the same server API.
 
@@ -118,9 +122,18 @@ Send reference uploads as raw bytes using `image/png`, `image/jpeg`, `image/webp
   from 0 to 30. The application cap defaults to 2048 pixels per axis and four images per job.
   The fake default is 512 × 512, clamped by the dimension cap, with one image and seed zero
   when omitted. Provider and model discovery report adapter limits.
-- `fake-pattern` accepts text input, dimensions, seed and image count. Negative prompts,
-  references, image-to-image, inference steps and guidance scale require a future capable target.
-  Use `fake-error` to verify the failure path.
+- `fake-pattern` accepts text input, dimensions, seed and image count. Use `fake-error` to
+  verify the failure path.
+- `openai` accepts `quality`, `output_format` and `size: "auto"` in settings. To specify a fixed
+  size, omit `size` and provide `width` and `height`. Provider and model discovery describe
+  the implemented constraints and return `access_verified` for each configured model.
+  `input_fidelity`, seeds, separate negative prompts, inference steps and guidance scale are
+  unsupported on the Phase 3B models. OpenAI job progress is `null`.
+- References route to the edit endpoint in supplied order. Each OpenAI edit requires
+  `reference_authorization: "fictional"` or explicit developer authorization for personal
+  photographs. The CLI takes repeated `--reference` values and `--reference-authorization`.
+  The prompt and reference bytes are transmitted externally on submission. Review [reference
+  privacy and job behavior](OPENAI_IMAGE_PROVIDER.md#reference-privacy-and-job-behavior).
 
 See the [configuration defaults](../backend/.env.example) for uploads, storage quotas, queue
 limits, job timeout and retention. In-memory jobs are scoped to the running process. Asset bytes

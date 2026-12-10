@@ -38,7 +38,7 @@ class PreparedImage:
     provider: ImageProvider
     request: ImageGenerationRequest
     capabilities: ProviderCapabilities
-    dimensions: tuple[int, int]
+    dimensions: tuple[int, int] | None
     references: tuple[ReferenceImageMetadata, ...]
     model_version: str | None
 
@@ -83,12 +83,22 @@ class ImageEngine:
             "dimensions": settings.width is not None or settings.height is not None,
             "inference_steps": settings.inference_steps is not None,
             "guidance_scale": settings.guidance_scale is not None,
+            "auto_size": settings.size == "auto",
         }
         unsupported = [
             key
             for key, used in requested_options.items()
             if used and not getattr(capabilities, key)
         ]
+        unsupported.extend(
+            option
+            for option, value, allowed in (
+                ("quality", settings.quality, capabilities.qualities),
+                ("output_format", settings.output_format, capabilities.output_formats),
+                ("input_fidelity", settings.input_fidelity, capabilities.input_fidelities),
+            )
+            if value is not None and value not in allowed
+        )
         if unsupported:
             raise UnsupportedImageSettingError(
                 "The selected image target does not support all requested settings.",
@@ -96,7 +106,50 @@ class ImageEngine:
             )
         if settings.image_count > min(self._settings.image_max_images, capabilities.max_images):
             raise ImageInputError("Image count exceeds the allowed limit.")
+        if (
+            capabilities.max_references is not None
+            and len(request.reference_asset_ids) > capabilities.max_references
+        ):
+            raise ImageInputError("Reference image count exceeds the allowed limit.")
+        if (
+            request.reference_asset_ids
+            and capabilities.requires_reference_authorization
+            and request.reference_authorization is None
+        ):
+            raise ImageInputError("External reference transfer requires authorization.")
+        if settings.input_fidelity is not None and not request.reference_asset_ids:
+            raise ImageInputError("Input fidelity requires reference images.")
 
+        dimensions = None if settings.size == "auto" else self._resolve_size(request, capabilities)
+        references = []
+        for asset_id in request.reference_asset_ids:
+            asset = await self._storage.describe(asset_id)
+            if asset.kind != "reference":
+                raise ImageInputError("Reference IDs must identify uploaded reference images.")
+            references.append(asset)
+        normalized = request.model_copy(
+            update={
+                "provider": provider.info.id,
+                "model": model_id,
+                "settings": settings.model_copy(
+                    update={
+                        "width": dimensions[0] if dimensions else None,
+                        "height": dimensions[1] if dimensions else None,
+                        "quality": settings.quality or capabilities.default_quality,
+                        "output_format": settings.output_format
+                        or capabilities.default_output_format,
+                    }
+                ),
+            }
+        )
+        return PreparedImage(
+            provider, normalized, capabilities, dimensions, tuple(references), version
+        )
+
+    def _resolve_size(
+        self, request: ImageGenerationRequest, capabilities: ProviderCapabilities
+    ) -> tuple[int, int]:
+        settings = request.settings
         maximum = min(capabilities.max_dimension, self._settings.image_max_dimension)
         step = capabilities.dimension_step
         capped_default = maximum - maximum % step
@@ -112,22 +165,17 @@ class ImageEngine:
                 details={"minimum": capabilities.min_dimension, "maximum": maximum, "step": step},
             )
 
-        references = []
-        for asset_id in request.reference_asset_ids:
-            asset = await self._storage.describe(asset_id)
-            if asset.kind != "reference":
-                raise ImageInputError("Reference IDs must identify uploaded reference images.")
-            references.append(asset)
-        normalized = request.model_copy(
-            update={
-                "provider": provider.info.id,
-                "model": model_id,
-                "settings": settings.model_copy(update={"width": width, "height": height}),
-            }
-        )
-        return PreparedImage(
-            provider, normalized, capabilities, (width, height), tuple(references), version
-        )
+        pixels = width * height
+        if (
+            (capabilities.min_pixels is not None and pixels < capabilities.min_pixels)
+            or (capabilities.max_pixels is not None and pixels > capabilities.max_pixels)
+            or (
+                capabilities.max_aspect_ratio is not None
+                and max(width, height) > capabilities.max_aspect_ratio * min(width, height)
+            )
+        ):
+            raise ImageInputError("Image area or aspect ratio falls outside the allowed range.")
+        return width, height
 
     async def generate(
         self, prepared: PreparedImage, report_progress: Callable[[float], None]

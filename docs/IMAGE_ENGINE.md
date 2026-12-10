@@ -1,9 +1,9 @@
 # Character image engine
 
-Phase 3A provides an independent image pipeline for local development. Its only adapter produces
-visibly labeled synthetic test patterns. Real inference and character identity evaluation remain
-part of Phase 3. The pipeline and application start without an image service, database, or GPU.
-See the [playground API and CLI](IMAGE_PLAYGROUND.md) and [evaluation fixtures](IMAGE_EVALUATION.md).
+The independent development image pipeline supports visibly labeled synthetic test patterns and
+an opt-in cloud adapter for the OpenAI Image API. The pipeline and application start without
+an image service, database, GPU or cloud credentials. OpenAI access and character consistency
+remain pending live validation. [Playground API and CLI](IMAGE_PLAYGROUND.md) · [OpenAI provider](OPENAI_IMAGE_PROVIDER.md) · [Evaluation fixtures](IMAGE_EVALUATION.md)
 
 ## Responsibilities
 
@@ -11,7 +11,7 @@ See the [playground API and CLI](IMAGE_PLAYGROUND.md) and [evaluation fixtures](
 |---|---|
 | `app/api/v1/endpoints/image_playground.py` | Development endpoints, HTTP responses and request IDs |
 | `app/schemas/images.py` | Validated requests, capabilities, job status, media and evaluation records |
-| `app/providers/image/` | Async adapter contract, provider registry and synthetic adapter |
+| `app/providers/image/` | Async adapter contract, registry, synthetic and OpenAI adapters, OpenAI pricing |
 | `app/services/images/engine.py` | Provider/model selection, capabilities, reference snapshots and normalized requests |
 | `app/services/images/jobs.py` | FIFO scheduling, timeouts, progress, cancellation and shutdown |
 | `app/services/images/storage.py` | Verified raster bytes, per-asset metadata, quotas and cleanup |
@@ -19,7 +19,8 @@ See the [playground API and CLI](IMAGE_PLAYGROUND.md) and [evaluation fixtures](
 | `app/services/images/evaluation.py` | Versioned fictional adult scenarios and manual review validation |
 
 Provider and model discovery describe implemented options. The engine also enforces deployment
-limits and model dimension increments. Unknown targets and explicitly supplied unsupported
+limits, model dimension increments, pixel bounds and aspect ratio where applicable.
+Unknown targets and explicitly supplied unsupported
 options produce errors. Adapter requests carry reference bytes and content hashes when
 conditioning is supported. Server job IDs, asset storage and lifecycle stay in Chatterbox.
 Adapters must return normalized metadata and use safe error messages. Selecting a provider
@@ -48,6 +49,10 @@ cancels pending work and waits for in-flight cleanup. Providers that lack upstre
 may require waiting for their result or timeout. Each job is an independent submission and
 failures are retained for inspection. There is no automatic retry.
 
+OpenAI jobs report indeterminate progress. Cancelling such a job interrupts local HTTP work
+and can leave inference running upstream. A submitted request may still incur charges after
+cancellation or timeout. Cancelling a queued job prevents dispatch.
+
 Job records live in memory and are lost on restart. Terminal records are evicted oldest-finished
 first once the configured count is exceeded. Use a single development worker with exclusive
 ownership of its media directory. Multi-worker deployments require shared job and asset
@@ -59,6 +64,8 @@ versions and reported performance metrics are nullable. Measured generation cove
 loading and the provider call. Total elapsed time includes the queue and output persistence or
 rollback. An unstarted job has a null generation duration. This data supports replay when the
 provider implements the required parameters and the referenced assets are still available.
+OpenAI records also include resolved quality, output dimensions, provider request ID, HTTP
+duration, available usage and any standard-rate cost estimate. These fields are nullable.
 
 ## Local storage and privacy
 
@@ -94,16 +101,17 @@ authorization and asset isolation, age assurance, consent and provenance for ref
 moderation of inputs and outputs, an abuse response policy, and deletion/export of account data
 and derived media. Cloud transfers also need provider retention and consent review.
 
-## Real adapters under consideration
+## Cloud and local providers
 
-These are integration candidates. The owner's Lenovo Legion 7A GPU, VRAM, RAM and runtime
-support need verification before choosing local hardware requirements or installing a runtime.
+OpenAI is the first cloud provider. ComfyUI is approved for a future local integration. The
+owner's Lenovo Legion 7A GPU, VRAM, RAM and runtime support need verification before configuring
+the local runtime. Other workflows below are research candidates. [ADR-012](DECISIONS.md#adr-012-hybrid-image-providers)
 
 | Candidate | Integration to evaluate |
 |---|---|
 | ComfyUI | Use an HTTP adapter to submit an operator-owned versioned workflow, map its prompt ID to execution and polling, fetch output bytes, and validate per-job interruption semantics. [Server API routes](https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/comms_routes.mdx) |
 | Hugging Face Diffusers | Run the pipeline behind a separate service so the FastAPI backend can keep its lightweight HTTP adapter. Verify pipeline-specific settings, device support, model revisions and resource use. [Diffusers adapters](https://huggingface.co/docs/diffusers/main/using-diffusers/loading_adapters) |
-| Cloud image APIs | Keep endpoints and credentials operator-controlled. Verify licensing, safety policies, data retention, cost, request limits, reproducibility and cancellation before routing references. |
+| OpenAI Image API | Direct HTTPX integration for generation and reference edits. Live access, limits, retention and quality depend on the project and model. [Adapter guide](OPENAI_IMAGE_PROVIDER.md) |
 | Reference conditioning and identity | Compare a canonical portrait reference, multiple references and an identity-conditioned workflow across the same fictional adult scenarios. Record model and workflow revisions, ordered reference hashes and effective settings. [IP-Adapter documentation](https://huggingface.co/docs/diffusers/using-diffusers/ip_adapter) |
 | LoRA and ControlNet | Evaluate LoRA as a versioned adapter candidate and ControlNet as a structural control for pose or composition. Treat identity preservation as a separate outcome to measure. [LoRA and adapter loading](https://huggingface.co/docs/diffusers/main/using-diffusers/loading_adapters), [ControlNet](https://huggingface.co/docs/diffusers/api/pipelines/controlnet) |
 

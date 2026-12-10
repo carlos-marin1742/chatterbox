@@ -54,9 +54,17 @@ class PausedStorage(LocalMediaStorage):
         self.release = asyncio.Event()
 
     async def save_outputs(
-        self, images: tuple[bytes, ...], job_id: str, synthetic: bool, dimensions: tuple[int, int]
+        self,
+        images: tuple[bytes, ...],
+        job_id: str,
+        synthetic: bool,
+        dimensions: tuple[int, int] | None,
+        *,
+        expected_media_type: str | None = None,
     ) -> tuple[StoredMedia, ...]:
-        outputs = await super().save_outputs(images, job_id, synthetic, dimensions)
+        outputs = await super().save_outputs(
+            images, job_id, synthetic, dimensions, expected_media_type=expected_media_type
+        )
         self.outputs.put_nowait(outputs)
         await self.release.wait()
         return outputs

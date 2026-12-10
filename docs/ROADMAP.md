@@ -8,7 +8,7 @@ only after verifying its implementation and tests and obtaining owner acceptance
 |---|---|---|---|
 | 1 | Backend Foundation | FastAPI skeleton, configuration, logging, errors, health/info, tests and documentation | **Implemented and verified** |
 | 2 | LLM Engine and Model Testing Playground | Provider-independent LLM engine, deterministic fake provider, Ollama adapter and internal model-testing playground | **Implemented, verified, and accepted (engineering)** |
-| 3 | Character Image Generation Playground | Internal image generation experiments and character identity consistency evaluation | **Incomplete.** Phase 3A implemented, verified, and accepted (engineering). |
+| 3 | Character Image Generation Playground | Internal image generation experiments and character identity consistency evaluation | **Incomplete.** Phase 3A accepted. Phase 3B accepted for implementation. Live OpenAI verification is pending. |
 | 4 | Character Engine | Character definitions, personalities, appearance and customization | Planned |
 | 5 | Conversation and Memory Engine | Conversation history, context and user-controlled durable memories | Planned |
 | 6 | Frontend and Design System | Consumer application shell, responsive layouts and reusable design system | Planned |
@@ -82,17 +82,33 @@ reviewing the verification results. Phase 3 remains incomplete.
 [Engine design](IMAGE_ENGINE.md) · [API and CLI](IMAGE_PLAYGROUND.md) ·
 [Evaluation fixtures](IMAGE_EVALUATION.md)
 
-### Outstanding Phase 3 requirements
+### Phase 3 sequence
 
-- [ ] Verify the owner's Lenovo Legion 7A hardware.
-- [ ] Select a real image-generation runtime after hardware verification.
-- [ ] Select an image model and evaluate model licensing.
-- [ ] Integrate a real image provider.
-- [ ] Implement and evaluate a reference-conditioned image generation workflow.
-- [ ] Verify character identity preservation across scenes.
-- [ ] Perform manual image quality evaluations.
-- [ ] Benchmark real inference performance.
-- [ ] Measure resource usage per generation.
+| Phase | Scope | Status |
+|---|---|---|
+| 3A | Image engine foundation | Implemented, verified and accepted (engineering) at `842b5175ce78e84bf7248229dbe88f233918dd23` |
+| 3B | OpenAI image provider integration | Implemented, mock-verified, and accepted for implementation. Live OpenAI provider verification is pending |
+| 3C | OpenAI image and character consistency evaluation | Planned |
+| 3D | Lenovo Legion 7A hardware verification | Planned |
+| 3E | ComfyUI local provider integration | Planned |
+| 3F | Local image workflow and character consistency evaluation | Planned |
+| 3G | Provider comparison and Phase 3 acceptance | Planned |
+
+### Phase 3B implementation acceptance
+
+The owner accepted the Phase 3B implementation on 2026-12-10 based on mocked HTTP
+verification, successful Ruff lint and format checks, and 163 passing automated tests.
+
+Phase 3B covers generation and ordered reference edits through the existing queue, media
+store and CLI. The adapter records available usage and conservative cost estimates. On
+Windows the tests used a writable workspace pytest temporary directory. The existing Starlette
+test-client deprecation warning remains. Startup without an OpenAI key was exercised with the
+FastAPI test client.
+
+Live OpenAI provider verification is pending owner authorization. Model access and actual
+image generation and edits require live requests. Phase 3C remains planned for character
+consistency, image quality, and performance evaluation. Overall Phase 3 remains incomplete.
+[OpenAI integration](OPENAI_IMAGE_PROVIDER.md) · [Approved hybrid strategy](DECISIONS.md#adr-012-hybrid-image-providers)
 
 ### Future architectural considerations
 

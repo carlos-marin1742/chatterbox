@@ -281,9 +281,9 @@ def test_upload_rejects_invalid_large_and_unsafe_inputs(tmp_path: Path) -> None:
 
 def test_evaluation_fixtures_and_synthetic_scoring_guard(image_client: TestClient) -> None:
     fixture = load_fixture()
-    assert (fixture.schema_version, fixture.version, fixture.character.age) == (1, 1, 32)
-    assert len(fixture.scenarios) == 10
-    assert len({scenario.scene for scenario in fixture.scenarios}) == 10
+    assert (fixture.schema_version, fixture.version, fixture.character.age) == (2, 2, 32)
+    assert len(fixture.scenarios) == 17
+    assert len({scenario.scene for scenario in fixture.scenarios}) == 17
     shared = fixture.request_fields("pottery-class")
     assert "fictional 34-year-old adult" in shared["prompt"]
     response = image_client.post(

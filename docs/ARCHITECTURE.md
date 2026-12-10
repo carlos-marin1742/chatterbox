@@ -16,7 +16,7 @@ HTTP (api/v1) → services → repositories → PostgreSQL
 | `db` | Declarative base, lazy async engine/session | implemented, unused |
 | `models`, `repositories` | ORM models, data access | empty |
 | `services/*` | chat, characters, images, memory, voice logic | chat engine and image playground foundation |
-| `providers/*` | AI vendor boundaries | LLM fake and Ollama adapters, synthetic image adapter |
+| `providers/*` | AI vendor boundaries | LLM fake and Ollama adapters, synthetic and OpenAI image adapters |
 
 ## Product and UI scope
 
@@ -73,6 +73,14 @@ re-encodes raster media and returns opaque asset IDs. The test adapter returns s
 patterns and normalized metadata. The image CLI works through the independently opted-in
 development API. See [ADR-011](DECISIONS.md#adr-011-development-image-engine-and-playground),
 the [image engine](IMAGE_ENGINE.md) and the [API and CLI contract](IMAGE_PLAYGROUND.md).
+
+Phase 3B adds the OpenAI Image API through the same registry, engine, queue and media store.
+The HTTPX adapter handles the provider protocol, its model capabilities, request identifiers,
+error normalization and optional usage. Its pricing module estimates costs from reported usage.
+Discovery is local. Paid calls require provider enablement, credentials and a separate live-test
+opt-in. Reference edits require an explicit developer attestation for external transfer. The
+developer service remains unavailable in production. ComfyUI is the approved future local
+integration after hardware verification. [ADR-012](DECISIONS.md#adr-012-hybrid-image-providers)
 
 ## Database
 PostgreSQL via SQLAlchemy 2.0 async (`asyncpg`, installed via the `postgres` extra). Alembic is

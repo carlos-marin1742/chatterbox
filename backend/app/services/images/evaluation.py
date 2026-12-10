@@ -35,21 +35,28 @@ class ImageScenario(BaseModel):
     title: Label
     scene: Prompt
     companion: FictionalAdult | None = None
+    include_companion: bool = False
 
 
 class ImageFixture(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: Annotated[int, Field(ge=1, le=1)]
+    schema_version: Annotated[int, Field(ge=1, le=2)]
     id: Label
     version: Annotated[int, Field(ge=1)]
     character: FictionalAdult
+    companion: FictionalAdult | None = None
     scenarios: Annotated[tuple[ImageScenario, ...], Field(min_length=1, max_length=100)]
 
     @model_validator(mode="after")
     def validate_scenarios(self) -> "ImageFixture":
         if len({scenario.id for scenario in self.scenarios}) != len(self.scenarios):
             raise ValueError("Image scenario IDs must be unique.")
+        if any(
+            scenario.include_companion and (self.companion is None or scenario.companion)
+            for scenario in self.scenarios
+        ):
+            raise ValueError("Shared scenarios must identify exactly one fixture companion.")
         return self
 
     def request_fields(self, scenario_id: str) -> dict[str, object]:
@@ -57,8 +64,9 @@ class ImageFixture(BaseModel):
         if scenario is None:
             raise NotFoundError("Image evaluation scenario was not found.")
         people = [self.character]
-        if scenario.companion is not None:
-            people.append(scenario.companion)
+        companion = self.companion if scenario.include_companion else scenario.companion
+        if companion is not None:
+            people.append(companion)
         descriptions = " ".join(
             f"{person.name} is a fictional {person.age}-year-old adult. {person.appearance}"
             for person in people

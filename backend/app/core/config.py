@@ -4,8 +4,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, HttpUrl, StringConstraints, field_validator
+from pydantic import Field, HttpUrl, SecretStr, StringConstraints, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+from app.schemas.images import ImageQuality
 
 Environment = Literal["development", "test", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
@@ -56,6 +58,19 @@ class Settings(BaseSettings):
     image_max_stored_assets: int = Field(default=256, ge=1, le=10_000)
     image_media_retention_hours: float = Field(default=24, ge=0, le=8760)
     image_fake_delay_seconds: float = Field(default=0.3, ge=0, le=3600)
+    openai_image_enabled: bool = False
+    openai_image_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    openai_image_model: str = "gpt-image-2.6-flare"
+    openai_image_allowed_models: Annotated[tuple[str, ...], NoDecode] = (
+        "gpt-image-2.6-flare",
+        "gpt-image-2.6-sunburst",
+    )
+    openai_image_connect_timeout_seconds: float = Field(default=5, gt=0, le=3600)
+    openai_image_generation_timeout_seconds: float = Field(default=90, gt=0, le=3600)
+    openai_image_default_quality: ImageQuality = "low"
+    openai_image_max_images: int = Field(default=1, ge=1, le=8)
+    openai_image_max_references: int = Field(default=2, ge=1, le=4)
+    openai_image_live_testing_enabled: bool = False
 
     @property
     def playground_available(self) -> bool:
@@ -65,7 +80,7 @@ class Settings(BaseSettings):
     def image_playground_available(self) -> bool:
         return self.image_playground_enabled and self.environment in ("development", "test")
 
-    @field_validator("database_url", "llm_model", mode="before")
+    @field_validator("database_url", "llm_model", "openai_image_api_key", mode="before")
     @classmethod
     def _blank_optional_string_is_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
@@ -86,9 +101,9 @@ class Settings(BaseSettings):
             )
         return value
 
-    @field_validator("cors_origins", mode="before")
+    @field_validator("cors_origins", "openai_image_allowed_models", mode="before")
     @classmethod
-    def _split_cors_origins(cls, value: object) -> object:
+    def _split_csv(cls, value: object) -> object:
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value

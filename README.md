@@ -8,6 +8,8 @@ configuration, logging, error handling, health/info endpoints, and test and lint
 **Phase 2 implements the LLM engine and internal model testing playground.** The
 [official roadmap](docs/ROADMAP.md) records phase order and verification status.
 **Phase 3A implements an independent image playground** using labeled synthetic test images.
+**Phase 3B adds the OpenAI Image API** through the same provider registry and developer tools.
+OpenAI project access and image quality remain pending authorized live testing.
 
 ## Quick start (Windows PowerShell)
 
@@ -188,7 +190,7 @@ The bundled scenarios test fictional adult character voice, natural dialogue, em
 romance, creative writing, context, backstory, repetition, boundaries and conflicting instructions.
 Use the fake provider to verify the workflow. Run manual scoring with real models to assess quality.
 
-## Phase 3A image playground
+## Phase 3 image playground
 
 Enable the image API independently of the chat playground. Run these commands from
 `backend/` in the activated PowerShell environment.
@@ -208,9 +210,12 @@ python -m app.image_playground_cli submit --scenario canonical-portrait --seed 4
 ```
 
 The image API is disabled in production. It supports local reference uploads, polling and
-cancellation, raster retrieval and deletion, and export of generation metadata. Phase 3A
-exercises these workflows with a deterministic fake provider. Real inference, hardware testing
-and identity evaluation remain pending.
+cancellation, raster retrieval and deletion, and export of generation metadata. By default,
+these workflows use deterministic synthetic images without a key. To discover configured
+OpenAI models offline, set `CHATTERBOX_OPENAI_IMAGE_ENABLED=true` on the server and run
+`python -m app.image_playground_cli capabilities --provider openai`. Paid requests require a
+project credential, separate live-testing opt-in and owner authorization. Follow the
+[OpenAI setup and Windows PowerShell examples](docs/OPENAI_IMAGE_PROVIDER.md).
 
 ## Documentation
 
@@ -220,7 +225,8 @@ and identity evaluation remain pending.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/ROADMAP.md](docs/ROADMAP.md)
 - [docs/DECISIONS.md](docs/DECISIONS.md)
-- [Image engine and future providers](docs/IMAGE_ENGINE.md)
+- [Image engine and provider lifecycle](docs/IMAGE_ENGINE.md)
+- [OpenAI image provider configuration and examples](docs/OPENAI_IMAGE_PROVIDER.md)
 - [Image playground API and PowerShell CLI](docs/IMAGE_PLAYGROUND.md)
 - [Fictional character image evaluation](docs/IMAGE_EVALUATION.md)
 - [AGENTS.md](AGENTS.md) — instructions for coding agents

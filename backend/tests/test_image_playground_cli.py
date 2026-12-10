@@ -14,8 +14,8 @@ from tests.test_image_playground import raster, settings_for
 def test_scenario_listing_uses_the_bundled_fixture(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["scenarios"]) == 0
     fixture = json.loads(capsys.readouterr().out)
-    assert fixture["version"] == 1
-    assert len(fixture["scenarios"]) == 10
+    assert fixture["version"] == 2
+    assert len(fixture["scenarios"]) == 17
 
 
 def test_cli_calls_the_same_playground_and_exports(

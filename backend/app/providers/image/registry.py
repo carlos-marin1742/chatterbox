@@ -6,6 +6,7 @@ from app.core.config import Settings
 from app.core.exceptions import NotFoundError
 from app.providers.image.base import ImageProvider
 from app.providers.image.fake import FakeImageProvider
+from app.providers.image.openai import OpenAIImageProvider
 from app.schemas.images import ImageProviderInfo
 
 
@@ -28,4 +29,7 @@ class ImageProviderRegistry:
 
 
 def build_registry(settings: Settings) -> ImageProviderRegistry:
-    return ImageProviderRegistry([FakeImageProvider(settings.image_fake_delay_seconds)])
+    providers: list[ImageProvider] = [FakeImageProvider(settings.image_fake_delay_seconds)]
+    if settings.openai_image_enabled and settings.environment != "production":
+        providers.append(OpenAIImageProvider(settings))
+    return ImageProviderRegistry(providers)

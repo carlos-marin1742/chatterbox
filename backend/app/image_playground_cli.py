@@ -5,26 +5,35 @@ import json
 import sys
 from pathlib import Path
 from time import monotonic, sleep
+from typing import get_args
 
 import httpx
 from pydantic import TypeAdapter, ValidationError
 
 from app.core.exceptions import AppError
-from app.schemas.images import AssetId, JobState
+from app.schemas.images import (
+    AssetId,
+    ImageFormat,
+    ImageQuality,
+    InputFidelity,
+    JobState,
+    ReferenceAuthorization,
+)
 from app.services.images.evaluation import load_fixture
 
 ASSET_ID = TypeAdapter(AssetId)
+IMAGE_SUFFIXES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 
 
 class CommandError(Exception):
     pass
 
 
-def _job_id(value: str) -> str:
+def _identifier(value: str) -> str:
     try:
         return ASSET_ID.validate_python(value)
     except ValidationError:
-        raise argparse.ArgumentTypeError("provide a valid image job ID") from None
+        raise argparse.ArgumentTypeError("provide a valid image job or asset ID") from None
 
 
 def _port(value: str) -> int:
@@ -73,20 +82,27 @@ def _parser() -> argparse.ArgumentParser:
     submit.add_argument("--negative-prompt")
     submit.add_argument("--character-label")
     submit.add_argument("--reference", action="append", default=[])
+    submit.add_argument("--reference-authorization", choices=get_args(ReferenceAuthorization))
     for option in ("width", "height", "seed", "inference-steps", "image-count"):
         submit.add_argument("--" + option, type=int)
     submit.add_argument("--guidance-scale", type=float)
+    submit.add_argument("--size", choices=["auto"])
+    submit.add_argument("--quality", choices=get_args(ImageQuality))
+    submit.add_argument("--output-format", choices=get_args(ImageFormat))
+    submit.add_argument("--input-fidelity", choices=get_args(InputFidelity))
     submit.add_argument("--wait", action="store_true")
     submit.add_argument("--wait-timeout", type=_wait_seconds, default=120.0)
     for name in ("status", "wait", "result", "cancel", "export"):
         command = commands.add_parser(name)
-        command.add_argument("job", type=_job_id)
+        command.add_argument("job", type=_identifier)
         if name == "wait":
             command.add_argument("--wait-timeout", type=_wait_seconds, default=120.0)
         if name == "export":
             command.add_argument("filename", type=_export_name)
     upload = commands.add_parser("upload", help="Upload a local reference image")
     upload.add_argument("path", type=Path)
+    download = commands.add_parser("download", help="Download an image to the outputs directory")
+    download.add_argument("asset", type=_identifier)
     return parser
 
 
@@ -119,13 +135,31 @@ def _submit_payload(args: argparse.Namespace) -> dict[str, object]:
     payload = (
         load_fixture().request_fields(args.scenario) if args.scenario else {"prompt": args.prompt}
     )
-    for field in ("provider", "model", "mode", "negative_prompt", "character_label"):
+    for field in (
+        "provider",
+        "model",
+        "mode",
+        "negative_prompt",
+        "character_label",
+        "reference_authorization",
+    ):
         if (value := getattr(args, field)) is not None:
             payload[field] = value
     payload["reference_asset_ids"] = args.reference
     payload["settings"] = {
         field: value
-        for field in ("width", "height", "seed", "inference_steps", "guidance_scale", "image_count")
+        for field in (
+            "width",
+            "height",
+            "seed",
+            "inference_steps",
+            "guidance_scale",
+            "image_count",
+            "size",
+            "quality",
+            "output_format",
+            "input_fidelity",
+        )
         if (value := getattr(args, field)) is not None
     }
     return payload
@@ -156,6 +190,17 @@ def _run(client: httpx.Client, args: argparse.Namespace) -> object:
                 ).json()
         case "wait":
             return _wait(client, args.job, args.wait_timeout)
+        case "download":
+            response = _request(client, "GET", f"assets/{args.asset}")
+            suffix = IMAGE_SUFFIXES.get(response.headers.get("Content-Type", ""))
+            if suffix is None:
+                raise CommandError("The image playground returned an unsupported media type.")
+            directory = Path("outputs")
+            directory.mkdir(exist_ok=True)
+            path = directory / f"{args.asset}.{suffix}"
+            with path.open("xb") as output:
+                output.write(response.content)
+            return {"download": str(path)}
         case "status":
             return _request(client, "GET", f"jobs/{args.job}").json()
         case "cancel":

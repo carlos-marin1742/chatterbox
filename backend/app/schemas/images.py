@@ -21,6 +21,11 @@ AssetId = Annotated[
 Dimension = Annotated[int, Field(strict=True, ge=128, le=4096)]
 Seed = Annotated[int, Field(strict=True, ge=0, le=2**32 - 1)]
 Score = Annotated[int, Field(strict=True, ge=1, le=5)]
+ImageQuality = Literal["auto", "low", "medium", "high", "xhigh", "max"]
+ImageFormat = Literal["png", "jpeg", "webp", "gif", "svg"]
+InputFidelity = Literal["low", "high"]
+ReferenceAuthorization = Literal["fictional", "authorized_personal"]
+TokenCount = Annotated[int, Field(strict=True, ge=0)]
 
 
 class GenerationMode(StrEnum):
@@ -37,6 +42,10 @@ class GenerationSettings(BaseModel):
     inference_steps: Annotated[int, Field(strict=True, ge=1, le=150)] | None = None
     guidance_scale: Annotated[float, Field(strict=True, ge=0, le=30)] | None = None
     image_count: Annotated[int, Field(strict=True, ge=1, le=8)] = 1
+    size: Literal["auto"] | None = None
+    quality: ImageQuality | None = None
+    output_format: ImageFormat | None = None
+    input_fidelity: InputFidelity | None = None
 
 
 class ScenarioReference(BaseModel):
@@ -71,6 +80,7 @@ class ImageGenerationRequest(BaseModel):
     negative_prompt: Prompt | None = None
     settings: GenerationSettings = Field(default_factory=GenerationSettings)
     reference_asset_ids: Annotated[tuple[AssetId, ...], Field(max_length=4)] = ()
+    reference_authorization: ReferenceAuthorization | None = None
     character_label: Label | None = None
     evaluation_scenario: ScenarioReference | None = None
 
@@ -80,6 +90,12 @@ class ImageGenerationRequest(BaseModel):
             raise ValueError("Reference asset IDs must be unique.")
         if self.mode == GenerationMode.IMAGE_TO_IMAGE and not self.reference_asset_ids:
             raise ValueError("Image-to-image requires a reference asset.")
+        if self.reference_authorization is not None and not self.reference_asset_ids:
+            raise ValueError("Reference authorization requires reference asset IDs.")
+        if self.settings.size == "auto" and (
+            self.settings.width is not None or self.settings.height is not None
+        ):
+            raise ValueError("Automatic size cannot be combined with width or height.")
         return self
 
 
@@ -88,6 +104,8 @@ class ProviderCapabilities(BaseModel):
     image_to_image: bool = False
     reference_conditioning: bool = False
     multiple_references: bool = False
+    max_references: Annotated[int, Field(ge=0, le=4)] | None = None
+    requires_reference_authorization: bool = False
     negative_prompt: bool = False
     seed: bool = False
     dimensions: bool = False
@@ -96,11 +114,21 @@ class ProviderCapabilities(BaseModel):
     dimension_step: Annotated[int, Field(ge=1)] = 1
     default_width: Dimension = 512
     default_height: Dimension = 512
+    auto_size: bool = False
+    min_pixels: int | None = None
+    max_pixels: int | None = None
+    max_aspect_ratio: int | None = None
+    qualities: tuple[ImageQuality, ...] = ()
+    default_quality: ImageQuality | None = None
+    output_formats: tuple[ImageFormat, ...] = ()
+    default_output_format: ImageFormat | None = None
+    input_fidelities: tuple[InputFidelity, ...] = ()
     inference_steps: bool = False
     guidance_scale: bool = False
     max_images: Annotated[int, Field(ge=1, le=8)] = 1
     progress: bool = False
     cancellation: bool = False
+    remote_cancellation: bool = False
 
 
 class ImageProviderInfo(BaseModel):
@@ -116,6 +144,7 @@ class ImageModelInfo(BaseModel):
     version: str | None = None
     description: str
     capabilities: ProviderCapabilities
+    access_verified: bool | None = None
 
 
 class ReferenceImageMetadata(BaseModel):
@@ -159,9 +188,26 @@ class JobStatus(BaseModel):
     error: ErrorResponse | None = None
 
 
+class ImageTokenUsage(BaseModel):
+    input_tokens: TokenCount | None = None
+    text_input_tokens: TokenCount | None = None
+    image_input_tokens: TokenCount | None = None
+    output_tokens: TokenCount | None = None
+    text_output_tokens: TokenCount | None = None
+    image_output_tokens: TokenCount | None = None
+    total_tokens: TokenCount | None = None
+
+
 class ProviderMetrics(BaseModel):
     generation_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
     peak_gpu_memory_bytes: Annotated[int, Field(ge=0)] | None = None
+    request_id: str | None = None
+    request_duration_ms: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
+    reported_quality: ImageQuality | None = None
+    reported_size: str | None = None
+    reported_output_format: ImageFormat | None = None
+    usage: ImageTokenUsage | None = None
+    estimated_cost_usd: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
 
 
 class WorkflowInfo(BaseModel):
