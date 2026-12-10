@@ -224,6 +224,9 @@ discounts, taxes and project adjustments. Equal token rates can still yield diff
 image. `estimated_cost_usd` requires a sufficient, consistent usage breakdown and stays `null`
 when usage or pricing is unavailable. Actual billed cost comes from OpenAI billing. [Platform pricing](https://platform.openai.com/pricing/) · [Readable API pricing table](https://developers.openai.com/api/docs/pricing)
 
+The December 10, 2026 financial planning snapshot records per-image calculations, monthly cost
+scenarios and a proposed testing budget. [Image generation costs](IMAGE_GENERATION_COSTS.md)
+
 ## Live verification procedure
 
 After owner approval, confirm model access in discovery is initially unverified. Submit a single

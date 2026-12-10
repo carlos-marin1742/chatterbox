@@ -19,6 +19,10 @@ is a modular FastAPI service.
   architecture.
 - Record owner-approved product changes in `DESIGN.md`, approved UI changes in `UI_DESIGN.md`,
   architecture decisions in `docs/DECISIONS.md`, and verified phase status in `docs/ROADMAP.md`.
+- When working on image generation economics, subscriptions, usage limits, or image provider
+  selection, consult the December 10, 2026 financial planning snapshot. Treat subscription
+  prices and image credit allocations as proposals pending owner approval.
+  [Image generation costs](docs/IMAGE_GENERATION_COSTS.md)
 
 ## Architecture
 Layering (dependencies point downward only):

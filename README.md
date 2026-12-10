@@ -227,6 +227,7 @@ project credential, separate live-testing opt-in and owner authorization. Follow
 - [docs/DECISIONS.md](docs/DECISIONS.md)
 - [Image engine and provider lifecycle](docs/IMAGE_ENGINE.md)
 - [OpenAI image provider configuration and examples](docs/OPENAI_IMAGE_PROVIDER.md)
+- [Image generation costs](docs/IMAGE_GENERATION_COSTS.md) — historical financial planning reference from December 10, 2026
 - [Image playground API and PowerShell CLI](docs/IMAGE_PLAYGROUND.md)
 - [Fictional character image evaluation](docs/IMAGE_EVALUATION.md)
 - [AGENTS.md](AGENTS.md) — instructions for coding agents

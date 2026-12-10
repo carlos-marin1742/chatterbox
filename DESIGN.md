@@ -76,6 +76,8 @@ The image engine is independent of the LLM engine. Prioritize identity consisten
 
 Evaluate identity, visual quality, prompt adherence, pose/outfit/environment variation, latency, resource requirements and cost. A fixed seed alone does not guarantee identity consistency. Store generated files outside Git; keep metadata and media references separate. Consider asynchronous job status, cancellation, retries and deletion when implementing actual generation. Do not install models or initiate paid generation without approval.
 
+The December 10, 2026 financial planning snapshot records image cost estimates and provider cost scenarios. Its proposed subscription prices and image credit allocations require owner approval before adoption. [Image generation costs](docs/IMAGE_GENERATION_COSTS.md)
+
 ## 8. Memory and media
 
 **Proposed:** distinguish request-scoped conversation history, persistent messages, character canon, relationship state and user-approved durable memories. Memory candidates may be suggested but must be reviewable, editable and deletable. Define retrieval, retention and deletion semantics before implementing persistent memory. Photo albums link generated media to experiences and memories. User data must be isolated across accounts; removal workflows must cover derived data and media as applicable.
